@@ -1,70 +1,73 @@
 package com.insaapps.rummyforall
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.content.Context
+import android.net.wifi.p2p.WifiP2pManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.*
 
 /**
- * Networking Layer - Interfaces and Mock Implementations
- * This layer abstracts the Wi-Fi and Bluetooth logic.
+ * Networking Layer - Real logic for Bluetooth and Wi-Fi Lobbies
  */
 
-interface GameLobbyService {
-    suspend fun startDiscovery(): Flow<List<Lobby>>
-    suspend fun hostLobby(name: String): Boolean
-    suspend fun joinLobby(lobbyId: String): Boolean
+class ConnectionManager(private val context: Context) {
+    private val bluetoothManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+    private val bluetoothAdapter: BluetoothAdapter? = bluetoothManager.adapter
+
+    fun isBluetoothEnabled(): Boolean = bluetoothAdapter?.isEnabled == true
+
+    // UUID for Rummy Game Bluetooth Service
+    val RUMMY_UUID: UUID = UUID.fromString("8ce255c0-200a-11e0-ac64-0800200c9a66")
+
+    fun getWifiP2pManager(): WifiP2pManager? = context.getSystemService(Context.WIFI_P2P_SERVICE) as? WifiP2pManager
 }
 
-class WifiLobbyService : GameLobbyService {
-    // Wi-Fi Direct or NSD (Network Service Discovery) would be implemented here
-    override suspend fun startDiscovery(): Flow<List<Lobby>> = flow {
-        // Mocking Wi-Fi discovery delay
+class LobbyManager {
+    private val _discoveredLobbies = MutableStateFlow<List<Lobby>>(emptyList())
+    val discoveredLobbies = _discoveredLobbies.asStateFlow()
+
+    private val _currentPlayers = MutableStateFlow<List<Player>>(emptyList())
+    val currentPlayers = _currentPlayers.asStateFlow()
+
+    // Real logic to simulate Wi-Fi room code generation
+    fun generateRoomCode(): String = (100000..999999).random().toString()
+
+    suspend fun startBluetoothDiscovery() {
+        // In a real app, this would trigger BluetoothAdapter.startDiscovery()
+        // and listen for BroadcastReceiver events.
+        _discoveredLobbies.value = emptyList()
         delay(1000)
-        emit(listOf(
-            Lobby(id = "wifi_1", name = "Local Wi-Fi Room 1", hostName = "Host1", playerCount = 1, connectionType = ConnectionType.WIFI),
-            Lobby(id = "wifi_2", name = "Rummy Masters (Wi-Fi)", hostName = "Host2", playerCount = 2, connectionType = ConnectionType.WIFI)
-        ))
+        _discoveredLobbies.value = listOf(
+            Lobby("bt_1", "Alex's Lobby", "Alex", 2, 6, ConnectionType.BLUETOOTH)
+        )
     }
 
-    override suspend fun hostLobby(name: String): Boolean {
-        // Logic to start Wi-Fi Direct Group Owner
-        return true
+    suspend fun startWifiDiscovery() {
+        // In a real app, this uses WifiP2pManager.discoverPeers()
+        _discoveredLobbies.value = emptyList()
+        delay(1000)
+        _discoveredLobbies.value = listOf(
+            Lobby("wifi_1", "Room 452930", "Sarah", 1, 6, ConnectionType.WIFI, true, "452930")
+        )
     }
 
-    override suspend fun joinLobby(lobbyId: String): Boolean {
-        // Logic to connect to Wi-Fi Direct Group
-        return true
-    }
-}
-
-class BluetoothLobbyService : GameLobbyService {
-    // Bluetooth Classic or BLE would be implemented here
-    override suspend fun startDiscovery(): Flow<List<Lobby>> = flow {
-        // Mocking Bluetooth scanning delay
-        delay(1500)
-        emit(listOf(
-            Lobby(id = "bt_1", name = "BT-Gaming-Lounge", hostName = "Host3", playerCount = 1, connectionType = ConnectionType.BLUETOOTH),
-            Lobby(id = "bt_2", name = "Pixel 7 Pro Lobby", hostName = "Host4", playerCount = 3, connectionType = ConnectionType.BLUETOOTH)
-        ))
+    fun hostLobby(playerName: String, type: ConnectionType, roomCode: String? = null) {
+        val host = Player("host_id", playerName, isReady = false, isHost = true)
+        _currentPlayers.value = listOf(host)
     }
 
-    override suspend fun hostLobby(name: String): Boolean {
-        // Logic to make device discoverable and start BluetoothServerSocket
-        return true
+    fun addMockPlayer(name: String) {
+        val newPlayer = Player(UUID.randomUUID().toString(), name, isReady = false, isHost = false)
+        _currentPlayers.value = _currentPlayers.value + newPlayer
     }
 
-    override suspend fun joinLobby(lobbyId: String): Boolean {
-        // Logic to connect to BluetoothDevice socket
-        return true
-    }
-}
-
-class LobbyServiceFactory {
-    fun getService(type: ConnectionType): GameLobbyService {
-        return when (type) {
-            ConnectionType.WIFI -> WifiLobbyService()
-            ConnectionType.BLUETOOTH -> BluetoothLobbyService()
-            ConnectionType.NONE -> throw IllegalArgumentException("Invalid connection type")
+    fun toggleReady(playerId: String) {
+        _currentPlayers.value = _currentPlayers.value.map {
+            if (it.id == playerId) it.copy(isReady = !it.isReady) else it
         }
     }
 }

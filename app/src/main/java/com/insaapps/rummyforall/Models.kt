@@ -20,5 +20,6 @@ data class Lobby(
     val playerCount: Int,
     val maxPlayers: Int = 6,
     val connectionType: ConnectionType,
-    val requiresPassword: Boolean = false
-)
+    val requiresPassword: Boolean = false,
+    val roomCode: String? = null
+) : Serializable
