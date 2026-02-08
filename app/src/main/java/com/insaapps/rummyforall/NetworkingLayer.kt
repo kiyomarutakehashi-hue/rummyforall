@@ -21,8 +21,8 @@ class WifiLobbyService : GameLobbyService {
         // Mocking Wi-Fi discovery delay
         delay(1000)
         emit(listOf(
-            Lobby("wifi_1", "Local Wi-Fi Room 1", ConnectionType.WIFI),
-            Lobby("wifi_2", "Rummy Masters (Wi-Fi)", ConnectionType.WIFI)
+            Lobby(id = "wifi_1", name = "Local Wi-Fi Room 1", hostName = "Host1", playerCount = 1, connectionType = ConnectionType.WIFI),
+            Lobby(id = "wifi_2", name = "Rummy Masters (Wi-Fi)", hostName = "Host2", playerCount = 2, connectionType = ConnectionType.WIFI)
         ))
     }
 
@@ -43,8 +43,8 @@ class BluetoothLobbyService : GameLobbyService {
         // Mocking Bluetooth scanning delay
         delay(1500)
         emit(listOf(
-            Lobby("bt_1", "BT-Gaming-Lounge", ConnectionType.BLUETOOTH),
-            Lobby("bt_2", "Pixel 7 Pro Lobby", ConnectionType.BLUETOOTH)
+            Lobby(id = "bt_1", name = "BT-Gaming-Lounge", hostName = "Host3", playerCount = 1, connectionType = ConnectionType.BLUETOOTH),
+            Lobby(id = "bt_2", name = "Pixel 7 Pro Lobby", hostName = "Host4", playerCount = 3, connectionType = ConnectionType.BLUETOOTH)
         ))
     }
 

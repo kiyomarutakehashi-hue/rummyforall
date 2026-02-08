@@ -27,16 +27,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.delay
 
-// --- Data Models & Enums ---
-
-enum class ConnectionType {
-    WIFI, BLUETOOTH, NONE
-}
-
-data class Player(val name: String, var isReady: Boolean = false, val isHost: Boolean = false)
-
-data class Lobby(val id: String, val name: String, val connectionType: ConnectionType)
-
 // --- ViewModel for State Management ---
 
 class RummyViewModel : ViewModel() {
@@ -58,15 +48,15 @@ class RummyViewModel : ViewModel() {
         isHosting = true
         currentLobbyName = name
         players.clear()
-        players.add(Player("You (Host)", isReady = false, isHost = true))
+        players.add(Player(id = "host", name = "You (Host)", isReady = false, isHost = true))
     }
 
     fun joinLobby(lobby: Lobby) {
         isHosting = false
         currentLobbyName = lobby.name
         players.clear()
-        players.add(Player("Host Player", isReady = true, isHost = true))
-        players.add(Player("You", isReady = false, isHost = false))
+        players.add(Player(id = "host_player", name = "Host Player", isReady = true, isHost = true))
+        players.add(Player(id = "player_you", name = "You", isReady = false, isHost = false))
     }
 
     fun toggleReady(playerName: String) {
@@ -84,8 +74,8 @@ class RummyViewModel : ViewModel() {
     fun refreshLobbies() {
         // Mocking discovery
         discoveredLobbies.clear()
-        discoveredLobbies.add(Lobby("1", "Alpha Lobby", selectedConnectionType))
-        discoveredLobbies.add(Lobby("2", "Beta's Game", selectedConnectionType))
+        discoveredLobbies.add(Lobby(id = "1", name = "Alpha Lobby", hostName = "Host1", playerCount = 1, connectionType = selectedConnectionType))
+        discoveredLobbies.add(Lobby(id = "2", name = "Beta's Game", hostName = "Host2", playerCount = 2, connectionType = selectedConnectionType))
     }
 }
 
